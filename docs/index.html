@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evren’in Defteri</title>
+<meta name="description" content="Dünya ticaretinden felsefeye, teknolojiden sanata… Merak ettiklerimi, öğrendiklerimi ve kendi bakış açımı burada paylaşıyorum.">
+<meta name="theme-color" content="#fcfaf4">
+<meta property="og:title" content="Evren’in Defteri">
+<meta property="og:description" content="Dünya ticaretinden felsefeye, teknolojiden sanata… Merak ettiklerimi, öğrendiklerimi ve kendi bakış açımı burada paylaşıyorum.">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/manzara.webp">
+
+<link rel="icon" type="image/svg+xml" href="assets/arma.svg">
+<link rel="preload" href="assets/fonts/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" as="image" href="assets/img/manzara.webp">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/arsiv.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="index">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"><symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.5" r="7.6"/><path d="m16.3 16.3 5 5"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M5.1 21V5a2 2 0 0 1 2-2h9.8a2 2 0 0 1 2 2v16L12 16.6Z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13.5a9 9 0 1 1-10.4-10.4 7.1 7.1 0 0 0 10.4 10.4Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.2-10-1v14c4-1.2 7-1 10 1 3-2 6-2.2 10-1V5c-4-1.2-7-1-10 1Zm0 0v14"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.5" transform="rotate(-12 12 12)"/><path stroke-width="2.7" d="M7.5 9h.01M15 7.5h.01M9 16.5h.01M16.5 15h.01M12 12h.01"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.2 2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v10h1"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M9.7 14.3a5 5 0 0 1 0-7L13 4a5 5 0 0 1 7 7l-2 2m-3.7-3.3a5 5 0 0 1 0 7L11 20a5 5 0 0 1-7-7l2-2"/></symbol>
+<symbol id="feather" viewBox="0 0 32 32"><path d="M5 28C9 20 18 14 25 7M8.6 22c-.1-6.4 3.7-14 19.8-18.8-.5 4.1-2 8-4.2 10.4l-5.4 1.9 3.1.5a19.3 19.3 0 0 1-12.8 6.2"/><path d="M11.5 17.5c1-3 4.5-7 8-8.5m-7.6 10.9 5.5-2.1" stroke-width="1"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></svg>
+
+<header class="header">
+ <div class="wrap header-inner">
+  <a href="index.html" class="brand" aria-label="Evren’in Defteri, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">Evren’in Defteri</a>
+  <nav id="navigation" aria-label="Ana menü"><a href="index.html" aria-current="page">Ana sayfa</a><a href="yazilar.html">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="hakkimda.html">Hakkımda</a></nav>
+  <div class="functions">
+   <button class="round" id="open-search" aria-label="Sitede ara" title="Sitede ara (Ctrl K)"><svg class="icon i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg></button>
+   <a class="round saved-link"  href="kaydedilenler.html" aria-label="Kaydedilenler" title="Kaydedilenler"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></a>
+   <span class="separator"></span>
+   <button class="round" id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg class="icon i-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#moon"/></svg><svg class="icon i-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg></button>
+   <button class="round" id="mobile" aria-expanded="false" aria-controls="navigation" aria-label="Menü"><svg class="icon i-menu" viewBox="0 0 24 24" aria-hidden="true"><use href="#menu"/></svg><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+ </div>
+ 
+</header>
+<main id="icerik" tabindex="-1">
+<section class="hero">
+ <div class="vista"></div>
+ <div class="wrap hero-inner">
+  <div class="hero-copy">
+   <h1>Merhaba, ben <em>Evren.<svg viewBox="0 0 210 19" preserveAspectRatio="none" aria-hidden="true">
+     <path d="M1 15Q64 -4 158 3Q191 5 209 12L207 13Q102 -1 7 17L0 17Z" fill="currentColor"/>
+     <path d="M19 18Q121 0 199 13Q117 3 19 18Z" fill="currentColor"/></svg></em></h1>
+   <p>Dünya ticaretinden felsefeye, teknolojiden sanata… Merak ettiklerimi, öğrendiklerimi ve kendi bakış açımı burada paylaşıyorum.</p>
+   <div class="hero-actions"><a class="button" href="yazilar.html"><svg class="icon i-book" viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Yazıları keşfet</a>
+    <a class="button alt random" href="yazi-satranc-tahtasinda.html"><svg class="icon i-dice" viewBox="0 0 24 24" aria-hidden="true"><use href="#dice"/></svg>Rastgele yazı</a></div>
+  </div>
+ </div>
+ <svg class="edge" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 35"><path d="M0 10L25 12 55 10 79 15 128 19 168 15 182 17 239 12 261 15 291 14 320 17 334 16 362 19 403 15 435 16 470 12 497 14 508 12 565 16 578 14 600 16 649 12 676 14 701 10 755 10 807 15 824 13 850 16 872 15 909 18 935 16 957 20 990 18 1010 20 1077 13 1093 16 1120 12 1175 14 1206 10 1214 12 1266 7 1310 11 1352 5 1394 9 1440 1V35H0Z"/></svg>
+</section>
+<section class="wrap latest"><div class="section-head"><h2>Son yazılar</h2><a class="all-link" href="yazilar.html"><svg class="icon i-grid" viewBox="0 0 24 24" aria-hidden="true"><use href="#grid"/></svg>Tüm yazılar</a></div><div class="grid"><article class="card" data-post="yedi-defter" data-topic="Yaşam" data-time="285" data-day="2026-12-20">
+   <div class="cover"><img src="assets/img/defter.webp" loading="lazy" alt="" width="506" height="332"><button type="button" class="bookmark round" data-id="yedi-defter" aria-label="Kaydet, Bir insan neden yedi defter tutar?" aria-pressed="false" title="Kaydet"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></button></div>
+   <div class="meta"><a class="category" href="yazilar.html?konu=Ya%C5%9Fam">Yaşam</a>
+    <span class="dot"></span><time datetime="2026-12-20">20 Aralık 2026</time><span class="dot"></span><span class="time"><svg class="icon i-clock" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg>2 dk</span></div>
+   <h3><a href="yazi-yedi-defter.html">Bir insan neden yedi defter tutar?</a></h3>
+   <p>Tarih, bilim, felsefe, iki dilde günlük, hikâye ve şiir. Her birinde aynı sorunun başka bir cevabını arıyorum.</p>
+   </article><article class="card" data-post="bir-konteynerin-yolculugu" data-topic="Ticaret" data-time="260" data-day="2026-12-16">
+   <div class="cover"><img src="assets/img/gemi.webp" loading="lazy" alt="" width="506" height="332"><button type="button" class="bookmark round" data-id="bir-konteynerin-yolculugu" aria-label="Kaydet, Bir konteynerin peşinden" aria-pressed="false" title="Kaydet"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></button></div>
+   <div class="meta"><a class="category" href="yazilar.html?konu=Ticaret">Ticaret</a>
+    <span class="dot"></span><time datetime="2026-12-16">16 Aralık 2026</time><span class="dot"></span><span class="time"><svg class="icon i-clock" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg>2 dk</span></div>
+   <h3><a href="yazi-bir-konteynerin-yolculugu.html">Bir konteynerin peşinden</a></h3>
+   <p>Raftaki bir gitarın etiketinden yola çıkıp geriye doğru gidince limanlar, bekleme süreleri ve bir sürü küçük karar görüyorum.</p>
+   </article><article class="card" data-post="diyojen-bugun-yasasaydi" data-topic="Felsefe" data-time="252" data-day="2026-12-12">
+   <div class="cover"><img src="assets/img/felsefe.webp" loading="lazy" alt="" width="506" height="332"><button type="button" class="bookmark round" data-id="diyojen-bugun-yasasaydi" aria-label="Kaydet, Diyojen bugün yaşasaydı" aria-pressed="false" title="Kaydet"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></button></div>
+   <div class="meta"><a class="category" href="yazilar.html?konu=Felsefe">Felsefe</a>
+    <span class="dot"></span><time datetime="2026-12-12">12 Aralık 2026</time><span class="dot"></span><span class="time"><svg class="icon i-clock" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg>2 dk</span></div>
+   <h3><a href="yazi-diyojen-bugun-yasasaydi.html">Diyojen bugün yaşasaydı</a></h3>
+   <p>Bir filozofu telefon ekranının karşısına oturtup beğenilme isteğimle ilgili birkaç zor soru sordum.</p>
+   </article></div></section>
+<section class="wrap recent"><div class="section-head"><h2>Defterden kısa notlar</h2><a class="all-link" href="notlar.html"><svg class="icon i-feather" viewBox="0 0 32 32" aria-hidden="true"><use href="#feather"/></svg>Tüm notlar</a></div>
+<div class="note-grid"><article class="note" id="not-2026-12-19-1">
+    <div class="meta"><span class="category">Felsefe</span><span class="dot"></span><time datetime="2026-12-19">19 Aralık 2026</time></div>
+    <h3><a href="notlar.html#not-2026-12-19-1">Bir fikri sınamak</a></h3><p>Bir fikre çok hızlı ikna olduğumda defterin sağ tarafını boş bırakmak istiyorum. Oraya ertesi gün o fikre karşı kurabildiğim en iyi cümleyi yazacağım.</p><button class="copy-note round" title="Notu kopyala" aria-label="Notu kopyala, Bir fikri sınamak"><svg class="icon i-copy" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg></button></article><article class="note" id="not-2026-12-15-1">
+    <div class="meta"><span class="category">Fotoğraf</span><span class="dot"></span><time datetime="2026-12-15">15 Aralık 2026</time></div>
+    <h3><a href="notlar.html#not-2026-12-15-1">Akşam ışığı</a></h3><p>Şehri renklendirmek için bir saatliğine bütün kırmızıları takip et. Bir vapurun can simidi, bir dükkânın tentesi, bir çocuğun uçurtması. Dönüşte aynı yolu bu kez maviyle yürü.</p><button class="copy-note round" title="Notu kopyala" aria-label="Notu kopyala, Akşam ışığı"><svg class="icon i-copy" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg></button></article><article class="note" id="not-2026-12-10-1">
+    <div class="meta"><span class="category">Dil</span><span class="dot"></span><time datetime="2026-12-10">10 Aralık 2026</time></div>
+    <h3><a href="notlar.html#not-2026-12-10-1">İkinci bir ben</a></h3><p>İngilizce düşünürken bazen daha kısa cümleler kuruyorum. Türkçeye dönünce o cümleleri uzatmak istiyorum. Acaba eklediğim kelimelerin kaçı gerçekten gerekli?</p><button class="copy-note round" title="Notu kopyala" aria-label="Notu kopyala, İkinci bir ben"><svg class="icon i-copy" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg></button></article></div></section></main>
+<footer class="footer">
+ <div class="wrap footer-inner">
+  <div><a href="index.html" class="brand" aria-label="Evren’in Defteri, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">Evren’in Defteri</a><p>© 2026 Evren</p></div>
+  <nav aria-label="Alt menü"><a href="index.html" aria-current="page">Ana sayfa</a><a href="yazilar.html">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="hakkimda.html">Hakkımda</a><a href="kaydedilenler.html">Kaydedilenler</a></nav>
+ </div>
+</footer>
+<dialog id="finder" aria-label="Sitede ara">
+ <div class="find-head"><svg class="icon i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg><input type="search" id="query" placeholder="Yazılarda ve notlarda ara…" autocomplete="off" maxlength="160" aria-label="Arama metni"><button class="round" id="close-search" aria-label="Aramayı kapat"><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button></div>
+ <div id="hits"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+</body></html>

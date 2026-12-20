@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none"><symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.5" r="7.6"/><path d="m16.3 16.3 5 5"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M5.1 21V5a2 2 0 0 1 2-2h9.8a2 2 0 0 1 2 2v16L12 16.6Z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13.5a9 9 0 1 1-10.4-10.4 7.1 7.1 0 0 0 10.4 10.4Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.2-10-1v14c4-1.2 7-1 10 1 3-2 6-2.2 10-1V5c-4-1.2-7-1-10 1Zm0 0v14"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.5" transform="rotate(-12 12 12)"/><path stroke-width="2.7" d="M7.5 9h.01M15 7.5h.01M9 16.5h.01M16.5 15h.01M12 12h.01"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.2 2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v10h1"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M9.7 14.3a5 5 0 0 1 0-7L13 4a5 5 0 0 1 7 7l-2 2m-3.7-3.3a5 5 0 0 1 0 7L11 20a5 5 0 0 1-7-7l2-2"/></symbol>
+<symbol id="feather" viewBox="0 0 32 32"><path d="M5 28C9 20 18 14 25 7M8.6 22c-.1-6.4 3.7-14 19.8-18.8-.5 4.1-2 8-4.2 10.4l-5.4 1.9 3.1.5a19.3 19.3 0 0 1-12.8 6.2"/><path d="M11.5 17.5c1-3 4.5-7 8-8.5m-7.6 10.9 5.5-2.1" stroke-width="1"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></svg>
