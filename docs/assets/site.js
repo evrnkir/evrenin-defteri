@@ -265,3 +265,12 @@
     document.fonts.ready.then(progress);
   }
 })();
+
+(function(){
+  var b=document.getElementById('game-load');if(!b)return;
+  b.addEventListener('click',function(){
+    var f=document.getElementById('game-frame');
+    f.src='oyun/index.html';f.hidden=false;
+    document.getElementById('game-start').hidden=true;
+  });
+})();
