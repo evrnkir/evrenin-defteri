@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Evren’in Defteri</title>
+    <link>https://evrnkir.github.io/evrenin-defteri/</link>
+    <description>Merak ettiklerim, öğrendiklerim ve kendi bakış açım.</description>
+    <language>tr</language>
+    <item>
+      <title>Bir insan neden yedi defter tutar?</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-yedi-defter.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-yedi-defter.html</guid>
+      <pubDate>Sun, 20 Dec 2026 08:00:00 +0300</pubDate>
+      <category>Yaşam</category>
+      <description>Tarih, bilim, felsefe, iki dilde günlük, hikâye ve şiir. Her birinde aynı sorunun başka bir cevabını arıyorum.</description>
+    </item>
+    <item>
+      <title>Bir konteynerin peşinden</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-bir-konteynerin-yolculugu.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-bir-konteynerin-yolculugu.html</guid>
+      <pubDate>Wed, 16 Dec 2026 08:00:00 +0300</pubDate>
+      <category>Ticaret</category>
+      <description>Raftaki bir gitarın etiketinden yola çıkıp geriye doğru gidince limanlar, bekleme süreleri ve bir sürü küçük karar görüyorum.</description>
+    </item>
+    <item>
+      <title>Diyojen bugün yaşasaydı</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-diyojen-bugun-yasasaydi.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-diyojen-bugun-yasasaydi.html</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 +0300</pubDate>
+      <category>Felsefe</category>
+      <description>Bir filozofu telefon ekranının karşısına oturtup beğenilme isteğimle ilgili birkaç zor soru sordum.</description>
+    </item>
+    <item>
+      <title>Aynı sokaktan üç ayrı kare</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-ayni-sokak-uc-kare.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-ayni-sokak-uc-kare.html</guid>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 +0300</pubDate>
+      <category>Sanat</category>
+      <description>Fotoğraf makinesinin ayarlarına dokunmadan, yalnızca durduğum yeri değiştirerek bir hikâyeyi kaç farklı şekilde anlatabilirim?</description>
+    </item>
+    <item>
+      <title>Antrenmanın ilk beş dakikası</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-sporda-baslamak.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-sporda-baslamak.html</guid>
+      <pubDate>Thu, 03 Dec 2026 08:00:00 +0300</pubDate>
+      <category>Spor</category>
+      <description>Bir antrenman günlüğünde ağırlıkların ve tekrarların yanına yazmak istediğim birkaç küçük ayrıntı var.</description>
+    </item>
+    <item>
+      <title>Python’a bir soruyla başlamak</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-ilk-veri-sorum.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-ilk-veri-sorum.html</guid>
+      <pubDate>Fri, 27 Nov 2026 08:00:00 +0300</pubDate>
+      <category>Teknoloji</category>
+      <description>Bir kargo tablosu, bir ortalama ve ilk bakışta fark etmediğim bir ayrıntı. Kod öğrenirken kullanmak istediğim küçük bir örnek.</description>
+    </item>
+    <item>
+      <title>Bir cümle, üç ayrı sessizlik</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-sahnede-sessizlik.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-sahnede-sessizlik.html</guid>
+      <pubDate>Fri, 20 Nov 2026 08:00:00 +0300</pubDate>
+      <category>Sanat</category>
+      <description>Tiyatroda aynı dört kelimeyi üç farklı yerde durarak söyleyince karakterin niyeti nasıl değişiyor?</description>
+    </item>
+    <item>
+      <title>İki akor arasındaki boşluk</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-iki-akor-arasinda.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-iki-akor-arasinda.html</guid>
+      <pubDate>Fri, 13 Nov 2026 08:00:00 +0300</pubDate>
+      <category>Sanat</category>
+      <description>Gitarda bir parçanın en sevdiğim bölümünü yavaşlatınca sağ ve sol elimin sanki iki ayrı şarkı çaldığını fark ediyorum.</description>
+    </item>
+    <item>
+      <title>Tahtaya karşı taraftan bakmak</title>
+      <link>https://evrnkir.github.io/evrenin-defteri/yazi-satranc-tahtasinda.html</link>
+      <guid isPermaLink="true">https://evrnkir.github.io/evrenin-defteri/yazi-satranc-tahtasinda.html</guid>
+      <pubDate>Fri, 06 Nov 2026 08:00:00 +0300</pubDate>
+      <category>Felsefe</category>
+      <description>Satranç öğrenirken en çok ihtiyacım olan alışkanlık, hoşuma giden bir hamleyi bir anlığına erteleyip rakibimin planını düşünmek.</description>
+    </item>
+  </channel>
+</rss>

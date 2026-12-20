@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://evrnkir.github.io/evrenin-defteri/sitemap.xml
