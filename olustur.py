@@ -1,6 +1,9 @@
 """Evren’in Defteri | Python 3.9+ ile çevrimdışı statik site üretimi."""
 import json
 import os
+import shutil
+from email.utils import format_datetime
+from datetime import datetime, timezone, timedelta
 import re
 import math
 from datetime import date
@@ -10,20 +13,57 @@ from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 BASE = Path(__file__).resolve().parent
-OUT = BASE / ("docs" if (BASE / "docs").is_dir() else "dist")
+OUT = BASE / "docs"
+if not OUT.is_dir() and (BASE / "dist").is_dir() and not (BASE / "iskele.html").is_file():
+    OUT = BASE / "dist"
+OUT.mkdir(exist_ok=True)
+
+def site_url():
+    url = os.environ.get('SITE_URL', '').strip()
+    if url:
+        return url.rstrip('/') + '/'
+    repo = os.environ.get('GITHUB_REPOSITORY', 'evrnkir/evrenin-defteri')
+    owner, _, project = repo.partition('/')
+    domain = owner.lower() + '.github.io'
+    return 'https://' + domain + '/' + (project + '/' if project and project.lower() != domain else '')
+
+SITE = site_url()
+
+# Bu deponun iş akışı yalnızca docs dizinini dağıtır. Kök dizine tek tek
+# yüklenmiş oyun dosyalarını sayfalar üretilmeden önce doğru yerlere koy.
+# İzin verilenler dışında hiçbir kök dosyasını dağıtıma kopyalama.
+FILES = {
+    '': ('altin-toplayici.html', 'iskele.html'),
+    'assets': ('arma.svg','icons.svg','iskele.css','iskele.js','kesif.js','motor.js',
+               'rihtim.js','sekme.js','site.css','site.js','theme.js'),
+    'assets/img': ('bogaz.webp','tramvay.webp','defter.webp','felsefe.webp','fotograf.webp',
+                   'gemi.webp','gitar.webp','kosu.webp','manzara.webp','satranc.webp','tiyatro.webp','veri.webp'),
+    'assets/vendor': ('peerjs-LICENSE.txt','peerjs.min.js'),
+    'assets/fonts': ('DMSans_400Regular.woff','DMSans_700Bold.woff','Fraunces_400Regular.woff',
+                     'Fraunces_400Regular_Italic.woff','Fraunces_700Bold.woff','dm-sans-OFL.txt','fraunces-OFL.txt')
+}
+def prepare_assets():
+    loose = (BASE/'iskele.html').is_file() and (BASE/'motor.js').is_file()
+    for folder, names in FILES.items():
+        for name in names:
+            dest = OUT / folder / name
+            src = BASE / name
+            if loose and src.is_file() and not src.is_symlink():
+                if dest.resolve() != dest or not dest.resolve().is_relative_to(OUT.resolve()):
+                    raise ValueError(f'Beklenmedik dosya yolu {dest}')
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if not dest.is_file() or dest.read_bytes() != src.read_bytes():
+                    shutil.copyfile(src, dest)
+    for key in ('iskele.html','assets/iskele.js','assets/iskele.css','assets/kesif.js','assets/motor.js',
+                'assets/sekme.js','assets/rihtim.js','assets/vendor/peerjs.min.js','assets/img/bogaz.webp',
+                'assets/img/tramvay.webp','altin-toplayici.html'):
+        if not (OUT/key).is_file():
+            raise FileNotFoundError(f'Yayın için eksik dosya {key}')
+    (OUT / '.nojekyll').touch()
+prepare_assets()
+
 SRC = BASE / "icerik"
 NAME = "Evren’in Defteri"
-def site_url():
-    """Yayın adresi. Önce SITE_URL, sonra GitHub deposu adı, yoksa varsayılan."""
-    env = os.environ.get('SITE_URL')
-    if env:
-        return env.rstrip('/') + '/'
-    repo = os.environ.get('GITHUB_REPOSITORY', '')
-    if '/' in repo:
-        owner, name = repo.split('/', 1)
-        return f'https://{owner.lower()}.github.io/' + ('' if name.lower() == owner.lower() + '.github.io' else name + '/')
-    return 'https://evrnkir.github.io/evrenin-defteri/'
-SITE = site_url()
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 ICON = {el.attrib["id"]:el.attrib["viewBox"] for el in ET.parse(OUT / "assets/icons.svg").getroot()}
 
@@ -51,8 +91,6 @@ def read_post(path):
     raw = path.read_text(encoding="utf-8-sig").strip()
     info, body = re.split(r"\n\s*\n", raw, maxsplit=1)
     meta = dict(line.split(': ',1) for line in info.splitlines())
-    if meta.get('Taslak', '').strip().lower() in ('evet', 'true', '1'):
-        return None
     pid = path.stem
     if not re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*', pid):
         raise ValueError(f"Dosya adında küçük İngilizce harf, rakam ve tire kullanın → {pid}")
@@ -65,13 +103,13 @@ def read_post(path):
     return dict(id=pid, title=title, href=f'yazi-{pid}.html', day=day, cat=cat, img=f'assets/img/{img}', desc=desc,
                 body=body, minutes=max(1, math.ceil(len(body.split())/185)))
 
-posts = sorted([x for x in (read_post(p) for p in (SRC / 'yazilar').glob('*.md')) if x],key=lambda a:(a['day'],a['id']),reverse=True)
+posts = sorted([read_post(p) for p in (SRC / 'yazilar').glob('*.md')],key=lambda a:a['day'],reverse=True)
 if not posts:
     raise ValueError('En az bir yazı gerekli.')
 notes = [s.split(' | ',3) for s in (SRC/'notlar.txt').read_text(encoding='utf-8-sig').splitlines() if s.strip()]
 notes.sort(reverse=True)
 data = json.dumps({'posts':posts,'notes':notes},ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-nav = [('index','Ana sayfa'), ('yazilar','Yazılar'), ('notlar','Kısa notlar'), ('oyun','Oyun'), ('hakkimda','Hakkımda')]
+nav = [('index','Ana sayfa'), ('kesfet','Keşfet'), ('yazilar','Yazılar'), ('notlar','Kısa notlar'), ('oyun',icon('gamepad')+'Oyun'), ('hakkimda','Hakkımda')]
 brand = f'<a href="index.html" class="brand" aria-label="{NAME}, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">{NAME}</a>'
 sprite = (OUT/'assets/icons.svg').read_text(encoding='utf8').replace('<svg ', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" ')
 pages = {}
@@ -81,7 +119,7 @@ def layout(file,title,desc,body,active='',img='assets/img/manzara.webp',post=Non
     links = ''.join('<a href="'+path+'.html"'+(' aria-current="page"' if current==path else '')+'>'+label+'</a>' for path,label in nav)
     title = esc(title+' · '+NAME if title else NAME)
     meta = '<meta name="robots" content="noindex">' if file in ('kaydedilenler','404') else ''
-    base = f'<base href="{SITE}">' if file == '404' else ''
+    base = f'<base href="{esc(SITE)}">' if file == '404' else ''
     if post:
         meta += f'<meta property="article:published_time" content="{post["day"]}"><meta name="author" content="Evren">'
     pre = '<link rel="preload" as="image" href="assets/img/manzara.webp">' if file == 'index' else ''
@@ -89,25 +127,43 @@ def layout(file,title,desc,body,active='',img='assets/img/manzara.webp',post=Non
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-{base}<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{base}
 <title>{title}</title>
+<link rel="alternate" type="application/rss+xml" title="{NAME}" href="feed.xml">
+<meta property="og:url" content="{esc(SITE)}{file}.html">
 <meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="#fcfaf4">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:type" content="{'article' if post else 'website'}">
-<meta property="og:image" content="{SITE}{img}">
-<meta property="og:url" content="{SITE}{file}.html">
+<meta property="og:image" content="{esc(SITE)}{img}">
 {meta}
 <link rel="icon" type="image/svg+xml" href="assets/arma.svg">
-<link rel="alternate" type="application/rss+xml" title="{NAME}" href="feed.xml">
 <link rel="preload" href="assets/fonts/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
 {pre}
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/site.css">
+<style>
+nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
+.oyun .game-feature{{margin-top:clamp(24px,5vw,72px)}}
+.oyun .game-feature h1{{font-size:clamp(2.2rem,4vw,3.7rem)}}
+.oyun .game-feature>div{{width:55%}}
+.oyun .game-feature small{{font-weight:700;letter-spacing:.12em;color:#ffda8d}}
+.oyun .game-feature h1{{margin-top:10px}}
+.oyun .game-feature .button{{min-width:135px}}
+.oyun .all-link{{margin-top:18px;display:inline-flex}}
+.post-steps{{display:flex;gap:20px;justify-content:space-between;max-width:720px;margin:32px auto 0;border-top:1px solid var(--line);padding-top:18px}}
+.post-steps a{{flex:1;font-weight:700;color:var(--brand);max-width:48%}}
+.post-steps .later{{text-align:right;margin-left:auto}}
+.post-steps small{{display:block;color:var(--muted);font-weight:400;margin-bottom:5px}}
+@media(max-width:860px){{.oyun .game-feature>div{{width:73%}}}}
+@media(max-width:690px){{.oyun .game-feature>div{{width:100%}}.oyun .game-feature img{{height:51%}}.oyun .game-feature:before{{background:linear-gradient(0deg,#102c2e 49%,#102c2ed9 58%,transparent 85%)}}}}
+</style>
 <script src="assets/arsiv.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/kesif.js" defer></script>
 </head>
 <body class="{'post' if post else file}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -134,7 +190,7 @@ def layout(file,title,desc,body,active='',img='assets/img/manzara.webp',post=Non
  </div>
 </footer>
 <dialog id="finder" aria-label="Sitede ara">
- <div class="find-head">{icon('search')}<input type="search" id="query" placeholder="Yazılarda ve notlarda ara…" autocomplete="off" maxlength="160" aria-label="Arama metni"><button class="round" id="close-search" aria-label="Aramayı kapat">{icon('close')}</button></div>
+ <div class="find-head">{icon('search')}<input type="search" id="query" placeholder="Sitede ara…" autocomplete="off" maxlength="160" aria-label="Arama metni"><button class="round" id="close-search" aria-label="Aramayı kapat">{icon('close')}</button></div>
  <div id="hits"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -171,6 +227,9 @@ def notecard(n, brief=False):
 def head(title,label,href,kind='grid'):
     return f'<div class="section-head"><h2>{title}</h2><a class="all-link" href="{href}.html">{icon(kind)}{label}</a></div>'
 
+def heading(title,desc):
+    return f'<div class="page-head"><h1>{title}</h1><p>{esc(desc)}</p></div>'
+
 intro="Dünya ticaretinden felsefeye, teknolojiden sanata… Merak ettiklerimi, öğrendiklerimi ve kendi bakış açımı burada paylaşıyorum."
 home=f"""
 <section class="hero">
@@ -181,19 +240,68 @@ home=f"""
      <path d="M1 15Q64 -4 158 3Q191 5 209 12L207 13Q102 -1 7 17L0 17Z" fill="currentColor"/>
      <path d="M19 18Q121 0 199 13Q117 3 19 18Z" fill="currentColor"/></svg></em></h1>
    <p>{intro}</p>
-   <div class="hero-actions"><a class="button" href="yazilar.html">{icon('book')}Yazıları keşfet</a>
-    <a class="button alt random" href="{posts[-1]['href']}">{icon('dice')}Rastgele yazı</a></div>
+   <div class="hero-actions"><a class="button" href="kesfet.html">{icon('compass')}Şehri keşfet</a>
+    <a class="button alt" href="yazilar.html">{icon('book')}Yazılar</a></div>
   </div>
  </div>
  <svg class="edge" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 35"><path d="M0 10L25 12 55 10 79 15 128 19 168 15 182 17 239 12 261 15 291 14 320 17 334 16 362 19 403 15 435 16 470 12 497 14 508 12 565 16 578 14 600 16 649 12 676 14 701 10 755 10 807 15 824 13 850 16 872 15 909 18 935 16 957 20 990 18 1010 20 1077 13 1093 16 1120 12 1175 14 1206 10 1214 12 1266 7 1310 11 1352 5 1394 9 1440 1V35H0Z"/></svg>
 </section>
 <section class="wrap latest">{head('Son yazılar','Tüm yazılar','yazilar')}{grid(posts[:3])}</section>
+<section class="wrap game-feature" aria-labelledby="game-title">
+ <img src="assets/img/tramvay.webp" width="1672" height="941" loading="lazy" alt="">
+ <div>
+  <h2 id="game-title">Altın Toplayıcı</h2>
+  <p>Tek başına İstanbul sokaklarına çık ya da arkadaşlarını iskeleye çağır. Bir dakikada en çok altını kim toplar?</p>
+  <div class="race-buttons"><a class="button" href="iskele.html">{icon('gamepad')}Birlikte oyna</a><a class="button" href="altin-toplayici.html">Tek kişilik</a></div>
+ </div>
+</section>
 <section class="wrap recent">{head('Defterden kısa notlar','Tüm notlar','notlar','feather')}
 <div class="note-grid">{''.join(notecard(n,True) for n in notes[:3])}</div></section>"""
 layout("index","",intro,home)
+# Harita şablonu yeni pakette ayrı durur. Eski icerik klasörüyle de çalışır.
+explore_path = SRC / 'kesfet.html'
+explore_body = """<section class="wrap atlas">
+ <div class="atlas-head"><div><h1>İstanbul’u keşfet</h1>
+ <p>Bir durak seç. Beş bilmeceyi çözünce vapurdaki mektup senin.</p></div>
+ <div class="passport"><div id="marks" aria-hidden="true"></div><strong id="stampCount" role="status">0 / 5 damga</strong></div>
+ </div>
+ <div id="chart">
+  <img src="assets/img/bogaz.webp" width="1672" height="941" alt="İstanbul Boğazı’nın resimli haritası. İki kıyı arasında bir vapur seyrediyor.">
+  <svg viewBox="0 0 1000 563" aria-hidden="true" preserveAspectRatio="none"><path d="M183 160 Q178 258 332 306 T191 464 Q544 517 680 187 Q927 179 841 395 Q628 468 542 272"/></svg>
+  <div id="pins"></div>
+ </div>
+ <div class="atlas-foot">
+  <p id="savetext">Damgaların bu tarayıcıda kalır.</p>
+  <button id="letter">Mektubu aç</button>
+  <a href="iskele.html">Arkadaşınla yarış <span aria-hidden="true">↗</span></a>
+ </div>
+ <noscript>Haritadaki bilmeceler için JavaScript’i aç.</noscript>
+ <dialog id="station" aria-labelledby="clue-name">
+  <button class="round" id="exit-station" aria-label="Haritaya dön">×</button>
+  <div id="clue"></div>
+ </dialog>
+</section>"""
+if explore_path.is_file():
+    source = explore_path.read_text(encoding='utf-8-sig').strip()
+    if source.startswith('<section') and 'id="chart"' in source:
+        explore_body=source
 
-def heading(title,desc):
-    return f'<div class="page-head"><h1>{title}</h1><p>{esc(desc)}</p></div>'
+layout('oyun','Oyun','Birlikte oyna veya tek kişilik oyuna gir.', f"""
+<section class="wrap game-feature" aria-labelledby="game-title">
+ <img src="assets/img/tramvay.webp" width="1672" height="941" alt="">
+ <div>
+  <small>İSTANBUL · 1–4 OYUNCU</small>
+  <h1 id="game-title">Altın Toplayıcı</h1>
+  <p>İskelede 60 saniyelik bir yarışa katıl. Aynı cihazda iki kişi oynayabilir veya arkadaşlarınla 2–4 kişilik bir oda kurabilirsin.</p>
+  <div class="race-buttons"><a href="iskele.html" class="button">{icon('gamepad')}Birlikte oyna</a><a href="altin-toplayici.html" class="button">Tek kişilik</a></div>
+ </div>
+</section>
+<div class="wrap"><a class="all-link" href="kesfet.html">{icon('compass')}Haritayı keşfet ve altın izini aç</a></div>
+""",img='assets/img/tramvay.webp')
+layout('404','Sayfa bulunamadı','Aradığın sayfa bulunamadı.',f"""
+<section class="wrap">{heading('Bu sayfa bulunamadı','Ana sayfaya dönebilir veya yarışa katılabilirsin.')}
+<div class="race-buttons"><a class="button" href="index.html">Ana sayfa</a><a class="button alt" href="iskele.html">Birlikte oyna</a></div></section>""")
+layout('kesfet','İstanbul’u keşfet','Beş durak, beş bilmece ve Boğaz’da yarım kalmış bir hikâye.', explore_body,img='assets/img/bogaz.webp')
 
 def archive(saved=False):
     title,desc,file = ("Kaydedilenler","Daha sonra okumak için ayırdığın yazılar bu tarayıcıda saklanır.","kaydedilenler") if saved else ("Yazılar","Üzerinde düşündüğüm sorular, küçük denemeler ve öğrendiklerim.","yazilar")
@@ -203,6 +311,8 @@ def archive(saved=False):
     <label class="sort"><select aria-label="Yazıları sırala"><option value="latest">En yeni</option><option value="oldest">En eski</option><option value="short">En kısa</option><option value="long">En uzun</option></select>{icon('chevron')}</label></div>"""
     empty = f"""<div class="empty" hidden>{icon('mark')}<h2>Henüz kayıtlı bir yazı yok</h2><p>Bir yazının üzerindeki yer imi simgesine dokunarak onu buraya ekleyebilirsin.</p><a href="yazilar.html" class="button">{icon('book')}Yazıları keşfet</a></div>"""
     body = f'<section class="wrap archive">{heading(title,desc)}{empty if saved else filters}<span class="sr" id="count" role="status"></span>{grid(posts)}</section>'
+    if not saved:
+        body=body.replace('</h1>',f'</h1><a class="random surprise" href="{posts[-1]["href"]}">{icon("dice")} Rastgele yazı</a>',1)
     layout(file,title,desc,body)
 archive()
 archive(True)
@@ -214,13 +324,16 @@ layout('hakkimda','Hakkımda',about[0],f"""<section class="wrap about-page">
 <div class="about-top"><div>{heading('Merhaba, ben <em>Evren.</em>',about[0])}</div><div class="about-art"></div></div>
 <div class="prose">{md_blocks(about[1])}<a href="yazilar.html" class="button">{icon('book')}Yazıları keşfet</a></div></section>""")
 
-chrono = posts[::-1]
-def pn(q, kind, label):
-    return f'<a class="pn-{kind}" href="{q["href"]}"><span>{label}</span><strong>{esc(q["title"])}</strong></a>' if q else ''
-for p in posts:
-    i = chrono.index(p)
-    older, newer = (chrono[i-1] if i else None), (chrono[i+1] if i < len(chrono)-1 else None)
-    postnav = f'<nav class="post-nav" aria-label="Önceki ve sonraki yazı">{pn(older,"prev","← Önceki yazı")}{pn(newer,"next","Sonraki yazı →")}</nav>' if (older or newer) else ''
+def post_step(p, label, cls):
+    return f'<a class="{cls}" href="{p["href"]}"><small>{label}</small>{esc(p["title"])}</a>'
+
+for order,p in enumerate(posts):
+    adjacent=[]
+    if order+1<len(posts):
+        adjacent.append(post_step(posts[order+1], '← Önceki yazı', 'earlier'))
+    if order:
+        adjacent.append(post_step(posts[order-1], 'Sonraki yazı →', 'later'))
+    postnav='<nav aria-label="Yazılar arasında" class="post-steps">'+''.join(adjacent)+'</nav>' if adjacent else ''
     related = sorted([q for q in posts if q!=p], key=lambda q:q['cat']!=p['cat'])[:3]
     body = f"""<article class="article">
    <div class="article-intro">
@@ -234,48 +347,40 @@ for p in posts:
    <div class="prose">{md_blocks(p['body'])}<div class="signature">Evren</div></div>
    {postnav}
    </article>
+   <section class="page-trail wrap" data-reading="{p['id']}" hidden></section>
    <section class="wrap recent">{head('Okumaya devam et','Tüm yazılar','yazilar')}{grid(related)}</section>"""
     layout(p['href'][:-5], p['title'], p['desc'], body, 'yazilar', p['img'], p)
-oyun_desc = 'Tarayıcıda oynanan 3D bir altın toplama oyunu. Kurulum gerekmez, istediğin an başlat.'
-layout('oyun','Oyun',oyun_desc,f"""<section class="wrap game-page">{heading('Altın <em>Toplayıcı</em>',oyun_desc)}
-<div class="game-box"><div class="game-start" id="game-start"><p>Oyun ilk açılışta biraz yer kaplar. Hazır olunca yükle.</p><div class="game-actions"><button class="button" id="game-load" type="button">{icon('dice')}Oyunu yükle</button><a class="button alt" href="oyun/index.html">Tam ekran aç</a></div></div>
-<iframe id="game-frame" title="Altın Toplayıcı oyunu" allow="autoplay; fullscreen" allowfullscreen hidden></iframe></div>
-<p class="game-note">Bilgisayarda WASD veya ok tuşlarıyla, telefonda ekrana dokunup sürükleyerek oyna. Telefonda en rahat deneyim için “Tam ekran aç” bağlantısını kullan.</p></section>""")
-layout('404','Sayfa bulunamadı','Aradığın sayfa bulunamadı. Ana sayfadan devam edebilirsin.',f"""<section class="wrap notfound">{heading('Bu sayfa <em>bulunamadı</em>','Aradığın yazı taşınmış ya da hiç var olmamış olabilir. Ana sayfadan devam edebilirsin.')}
-<div class="hero-actions"><a class="button" href="index.html">{icon('book')}Ana sayfa</a><a class="button alt" href="yazilar.html">Tüm yazılar</a></div></section>""")
+# RSS ve arama motorları için bağlantılar.
+def write_xml(name, document):
+    tree = ET.ElementTree(document)
+    ET.indent(tree)
+    tree.write(OUT/name, encoding='utf-8', xml_declaration=True)
 
-DAYS = 'Mon Tue Wed Thu Fri Sat Sun'.split(); MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
-def rfc(day):
-    d = date.fromisoformat(day)
-    return f'{DAYS[d.weekday()]}, {d.day:02d} {MON[d.month-1]} {d.year} 08:00:00 +0300'
-def write_xml(root, name):
-    tree = ET.ElementTree(root); ET.indent(tree)
-    tree.write(OUT / name, encoding='utf-8', xml_declaration=True)
-rss = ET.Element('rss', version='2.0')
-chan = ET.SubElement(rss, 'channel')
-for k, v in (('title', NAME), ('link', SITE), ('description', 'Merak ettiklerim, öğrendiklerim ve kendi bakış açım.'), ('language', 'tr')):
-    ET.SubElement(chan, k).text = v
-for p in posts[:30]:
-    item = ET.SubElement(chan, 'item'); url = SITE + p['href']
-    ET.SubElement(item, 'title').text = p['title']
-    ET.SubElement(item, 'link').text = url
-    ET.SubElement(item, 'guid', isPermaLink='true').text = url
-    ET.SubElement(item, 'pubDate').text = rfc(p['day'])
-    ET.SubElement(item, 'category').text = p['cat']
-    ET.SubElement(item, 'description').text = p['desc']
-write_xml(rss, 'feed.xml')
-latest = max(p['day'] for p in posts)
-smap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
-for loc, day in [(SITE, latest)] + [(SITE + f, latest) for f in ('yazilar.html', 'notlar.html', 'oyun.html', 'hakkimda.html')] + [(SITE + q['href'], q['day']) for q in posts]:
-    u = ET.SubElement(smap, 'url'); ET.SubElement(u, 'loc').text = loc; ET.SubElement(u, 'lastmod').text = day
-write_xml(smap, 'sitemap.xml')
-(OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
+feed=ET.Element('rss',version='2.0')
+channel=ET.SubElement(feed,'channel')
+for tag,value in [('title',NAME),('link',SITE),('description','Merak ettiklerim, öğrendiklerim ve kendi bakış açım.'),('language','tr')]:
+    ET.SubElement(channel,tag).text=value
+for post in posts[:30]:
+    item=ET.SubElement(channel,'item')
+    url=SITE+post['href']
+    when=datetime.fromisoformat(post['day']).replace(hour=8,tzinfo=timezone(timedelta(hours=3)))
+    for tag,value in [('title',post['title']),('link',url),('pubDate',format_datetime(when)),('category',post['cat']),('description',post['desc'])]:
+        ET.SubElement(item,tag).text=value
+    ET.SubElement(item,'guid',isPermaLink='true').text=url
+write_xml('feed.xml',feed)
+sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+dates={q['href']:q['day'] for q in posts}
+for name in [*pages,'iskele.html','altin-toplayici.html']:
+    if name in ('404.html','kaydedilenler.html'):
+        continue
+    entry=ET.SubElement(sitemap,'url')
+    ET.SubElement(entry,'loc').text=SITE+('' if name=='index.html' else name)
+    if name in dates:
+        ET.SubElement(entry,'lastmod').text=dates[name]
+write_xml('sitemap.xml',sitemap)
+(OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n',encoding='utf-8')
+
 (OUT / 'assets/arsiv.js').write_text('const DEFTER = '+data+';\n',encoding='utf-8')
 for filename, source in pages.items():
     (OUT / filename).write_text(source,encoding='utf-8')
-# Yalnızca bu aracın oluşturduğu, artık içeriği bulunmayan eski yazı sayfalarını kaldır.
-for path in OUT.glob('yazi-*.html'):
-    if path.name not in pages and '<body class="post">' in path.read_text(encoding='utf-8'):
-        path.unlink()
-print(f"{len(posts)} yazı, {len(notes)} not, {len(pages)} sayfa → {OUT.name}/")
-
+print(f"{len(posts)} yazı, {len(notes)} not ve iki oyun sayfası hazır. Çıktı {OUT.name}/")
