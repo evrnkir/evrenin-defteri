@@ -283,14 +283,19 @@ kbd{background:#23354b;border:1px solid #ffffff30;padding:4px 8px;display:inline
  #options,#start{width:345px}
 }
 
-.plan #names{display:none}</style></head><body>
+.plan #names{display:none}.playChoices{align-self:stretch;width:min(468px,50vw);display:flex;gap:10px}
+.playChoices #start{flex:1;min-width:0}.playChoices #party{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;text-decoration:none;color:#ffda79;background:#0d1d33ef;border:1px solid #efbe5e;border-radius:12px;width:47%;font-size:clamp(14px,1.25vw,17px)}.playChoices #party:hover{background:#273c5a}
+@media(max-width:900px){.playChoices{width:min(400px,100%)}}
+@media(max-width:580px){.playChoices{width:min(410px,100%)}.playChoices #party{font-size:13px;gap:5px}.playChoices #party svg{width:18px}}
+@media(max-height:530px) and (orientation:landscape){.playChoices{width:min(355px,100%)}}
+</style></head><body>
 <section id="home">
 <div id="wall"></div><div id="veil"></div>
 <header><nav id="tabs"></nav><div class="flex"><a id="backBlog" href="index.html" title="Evren’in Defteri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>Bloga dön</a><div class="money"><i class="token">★</i><span id="cash">0</span></div><button class="square" id="sound"></button><button class="square" id="settings"></button><button class="square" id="full"></button></div></header>
 <main><div id="version">V4.1　 /　 AKSİYON</div><h1>ALTIN<span>TOPLAYICI</span></h1>
 <div id="options"><label class="choice"><small>Oyun modu</small><b id="modeName"></b><select id="mode" aria-label="Oyun modu"></select></label>
 <label class="choice"><small>Zorluk</small><b id="diffName"></b><select id="diff" aria-label="Zorluk"><option>Kolay</option><option selected>Normal</option><option>Zor</option></select></label></div>
-<button class="cta" id="start">OYNA</button><p id="hint"></p>
+<div class="playChoices"><button class="cta" id="start">OYNA</button><a id="party" href="iskele.html"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Çok oyunculu</a></div><p id="hint"></p>
 </main>
 <div id="strip"><div class="row"><small>Harita seç</small><button id="districts" type="button">İstanbul bölgeleri</button></div><div id="maps"></div></div></section>
 <section id="play" hidden><div id="hud">

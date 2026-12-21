@@ -318,3 +318,64 @@ nav .i-gamepad{width:20px;height:20px;color:var(--brand)}
  .game-feature:before{background:linear-gradient(0deg,#102c2e 44%,#102c2ec7 56%,transparent 79%)}
  .game-feature+.recent{margin-top:38px}
 }
+
+/* İstanbul rotası */
+@media(min-width:821px){.header nav{gap:clamp(12px,1.8vw,30px)}}
+@media(min-width:821px) and (max-width:1060px){.header .brand{font-size:1.24rem;gap:5px}.header .brand img{width:37px}.header nav a{font-size:.91rem}.header nav{gap:1.3vw}.header-inner{gap:5px}.header .functions .round{width:36px}}
+.page-head .surprise{display:inline-block;margin-top:15px;font-weight:700;color:var(--brand)}
+.race-buttons,.atlas-head,.atlas-foot,.passport,.way,#marks,.answers,.pin{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.race-buttons .button:last-child{border:1px solid #fff9;background:#0b1f2aae;color:#fff}
+.race-buttons .button{padding-inline:16px}
+.page-trail{display:flex;align-items:center;border-radius:16px;overflow:hidden;background:var(--wash);max-width:765px;margin-top:42px}
+.page-trail img{width:34%;object-fit:cover;align-self:stretch;max-height:230px}
+.page-trail>div{padding:23px 28px}
+.page-trail h2{font-size:1.8rem;margin:.3em 0}
+.atlas-head{justify-content:space-between;padding:clamp(26px,4vw,56px) 0 25px}
+.atlas-head p{font-size:1.1rem;margin-top:10px;color:var(--soft)}
+.atlas-head h1{font-size:clamp(2.3rem,4vw,3.4rem)}
+.passport{color:var(--brand);font-size:.92rem}
+#marks{gap:5px}
+#marks i,.pin i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:bold}
+#marks i{font-size:13px;border:1px dashed var(--brand)}
+#marks .got{background:var(--brand);color:var(--in-btn);border:3px double var(--paper);transform:rotate(-13deg)}
+#chart{isolation:isolate;position:relative;overflow:hidden;border-radius:18px;background:#1f706a;box-shadow:0 7px 27px #17413619}
+#chart>img{width:100%;height:auto;display:block}
+#chart>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fffada;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:4 9;filter:drop-shadow(0 1px 2px #183026);pointer-events:none}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50px;background:#fff9e9;color:#0b382f;font-weight:700;box-shadow:0 4px 16px #10272966,0 0 0 5px #fff4;padding:5px 14px 5px 5px;gap:8px;flex-wrap:nowrap;transition:transform .2s}
+.pin i{background:#b4451d;color:#fff3d5}
+.pin:hover,.pin:focus-visible{z-index:1;transform:translate(-50%,-65%) scale(1.07)}
+.pin:focus-visible{outline:3px solid white}
+.pin.got{color:#fffced;background:#0e5144}.pin.got i{background:#d4eee6;color:#14594e}
+.ferry,.ferry.got{color:#1d3225;background:#ffd478}.ferry i,.ferry.got i{background:#273c38;color:#ffc35f;font-size:20px}
+.atlas-foot{padding:21px 0;color:var(--soft);font-size:.95rem;gap:10px 25px}
+.atlas-foot button,.atlas-foot a,.story-link,.backmap,.play-note{font-weight:700;color:var(--brand)}
+.atlas-foot button{margin-left:auto}
+#station{border:0;border-radius:19px;margin:auto;background:var(--lift);color:var(--ink);max-height:88dvh;width:min(93%,492px);padding:clamp(24px,4vw,40px);box-shadow:0 20px 100px #10242180;overscroll-behavior:contain}
+#station::backdrop{background:#041b1d99;backdrop-filter:blur(4px)}
+#exit-station{position:absolute;right:10px;top:10px;font-size:1.8rem}
+#clue small,.page-trail small{color:var(--accent);font-weight:700;letter-spacing:.09em;font-size:.78rem}
+#clue h2{margin:10px 0 17px;font-size:2.1rem;outline:0}
+#clue p,#clue blockquote{margin:0 0 18px;line-height:1.64}
+#clue blockquote,.reward{white-space:pre-line;background:var(--wash);padding:16px;border-radius:12px}
+#clue blockquote{font:italic 1.19rem/1.55 var(--serif)}
+.answers{gap:9px;margin:15px 0}
+.answers button{font-weight:700;background:var(--wash);color:var(--brand);min-height:48px;padding:9px;border:1px solid var(--line);border-radius:11px;flex:1}
+.answers button:hover:not(:disabled){border-color:var(--brand)}
+.answers .miss{color:var(--accent);text-decoration:line-through}
+#station summary,#revisit{cursor:pointer;font-size:.94rem;color:var(--muted);padding-block:6px}
+#station .story-link{display:block;padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}
+.piano button{height:84px;box-shadow:inset 0 -5px 0 #0c373414;opacity:1}
+.piano .lit{background:#ffcf69;color:#17332a;transform:translateY(3px)}
+#tune,#feedback{font-size:.94rem;color:var(--soft)}
+@media(max-width:850px){.pin{font-size:14px}.pin i{width:29px;height:29px}.atlas-foot p{width:100%}.atlas-foot button{margin:0}}
+@media(max-width:640px){
+ .passport{gap:12px}.atlas-head{padding-bottom:17px}.atlas-head p{font-size:1rem}
+ #chart{aspect-ratio:1.44}#chart>img{height:100%;object-fit:cover}
+ .pin{flex-direction:column;border-radius:0;background:none!important;box-shadow:none;gap:0;padding:0;min-width:46px}
+ .pin span{background:#fffaed;color:#123d35;font-size:12px;line-height:1.45;border-radius:11px;padding:1px 6px;box-shadow:0 3px 4px #1233}
+ .pin i{height:33px;width:33px;border:2px solid #fffde3;box-shadow:0 2px 5px #0004}
+ .ferry span{background:#ffda80}
+ .page-trail{display:block}.page-trail img{height:112px;width:100%}
+ .page-trail>div{padding:22px}.race-buttons{gap:9px}.race-buttons .button{padding-inline:10px;font-size:.91rem;gap:6px}.atlas-foot{font-size:.85rem}
+}
+@media print{.page-trail{display:none}}

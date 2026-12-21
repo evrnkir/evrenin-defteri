@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071625">
+<meta name="description" content="Altın Toplayıcı’nın çok oyunculu yarışı. Arkadaşlarınla bir oda kur veya aynı cihazda iki kişi oyna.">
+<title>İskele Yarışı · Altın Toplayıcı</title>
+<link rel="icon" href="assets/arma.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/iskele.css">
+<script src="assets/motor.js" defer></script>
+<script src="assets/rihtim.js" defer></script>
+<script src="assets/sekme.js" defer></script>
+<script src="assets/iskele.js" defer></script>
+</head>
+<body>
+<header><a href="altin-toplayici.html" class="return">‹ &nbsp; Altın Toplayıcı</a><nav><a href="kesfet.html">Harita</a><a href="index.html">Blog</a></nav></header>
+<main>
+ <div id="menu">
+  <div class="mast"><div class="kicker"><i></i> ALTIN TOPLAYICI &nbsp; / &nbsp; 2–4 OYUNCU</div>
+  <h1>İSKELE<br><em>YARIŞI</em></h1>
+  <p>Vapur kalkana kadar <b>60 saniyen</b> var. İskelede en çok altını toplayan kazanır.</p>
+  <a id="goldInfo" href="kesfet.html">Haritada 5 damga topla, altın izini aç ↗</a></div>
+  <section class="card" id="enter">
+   <h2>Birlikte oyna</h2>
+   <p class="minor">Arkadaşını davet et veya oda kodunu gir.</p>
+   <button id="host" class="go">Oda kur <span>2–4 kişi</span></button>
+   <form id="join"><label class="sr" for="code">Oda kodu</label><input id="code" placeholder="Oda kodu" maxlength="12" spellcheck="false" autocapitalize="characters" autocomplete="off" required><button type="submit">Katıl</button></form>
+   <div class="or">ÇEVRİMDIŞI</div>
+   <button id="local">Aynı cihazda oyna <span>2 kişi</span></button>
+   <p class="minor" id="notice" role="status"></p>
+   <details><summary>Kontroller ve bağlantı</summary>
+   <p>Mavi oyuncu WASD ve boşlukla, mercan rengi oyuncu yön tuşları ve Enter ile oynar. Çevrimiçi odada iki tuş grubundan birini kullan. Telefonda yön alanını sürükle. Koşmak için yıldırıma bas.</p>
+   <p>Çevrimiçi oyunda bağlantıyı PeerJS Cloud kurar. Oyuncular doğrudan bağlanırken birbirlerinin ağ adreslerini görebilir. Yalnızca tanıdıklarınla oyna. Kamera ve mikrofon kullanılmaz. Aynı tarayıcının sekmeleri yerel olarak eşleşir.</p></details>
+  </section>
+  <section class="card" id="room" hidden>
+   <p class="tag" id="role">YARIŞ ODASI</p><h2 id="roomId"></h2>
+   <button id="share" class="mini">Davet bağlantısını kopyala</button><input id="manual" readonly aria-label="Davet bağlantısı" hidden>
+   <ol id="seats"></ol>
+   <div id="signals" hidden>
+    <div><button>Selam!</button><button>Hazırım</button><button>İyi oyun!</button><button>Rövanş?</button></div>
+    <p id="reaction" aria-live="polite"></p>
+   </div><p class="minor" id="status" role="status"></p>
+   <button id="begin" class="go">Yarışı başlat</button>
+   <button class="leave plain">Odadan ayrıl</button>
+  </section>
+ </div>
+ <section id="stage" hidden aria-label="Yarış alanı">
+  <div id="bar"><div id="score"></div><b id="clock">1:00</b><button id="sound">Ses açık</button><button id="quit">Çık</button></div>
+  <div id="deck"><canvas width="960" height="600" aria-label="Rıhtımdaki altınları topla. Tramvay çarparsa bir altın kaybedersin."></canvas>
+    <div id="count" hidden></div>
+    <section id="exit" class="card overlay" hidden><h2>Yarıştan çıkılsın mı?</h2><p id="exitAdvice"></p><button id="resume" class="go">Devam et</button><button class="leave plain">Çık</button></section>
+  </div>
+  <div id="pads"></div><p id="tip"></p>
+ </section>
+</main>
+<noscript>Oynamak için JavaScript’i aç.</noscript>
+</body></html>

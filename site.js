@@ -149,6 +149,8 @@
   const normal = text=>text.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const search = posts.map(p=>({href:p.href,img:p.img,title:p.title,tag:'Yazı · '+p.cat,full:normal([p.title,p.cat,p.desc,p.body].join(' '))}));
   search.push({href:'altin-toplayici.html',img:'assets/img/tramvay.webp',title:'Altın Toplayıcı',tag:'Oyun',full:normal('Altın Toplayıcı oyun oyna aksiyon 3D Son Vapur İstanbul')});
+  search.push({href:'kesfet.html',img:'assets/img/bogaz.webp',title:'İstanbul’u keşfet',tag:'Harita',full:normal('İstanbul keşfet bulmaca istanbul pasaport vapur harita kule Galata Karaköy Kadıköy Üsküdar Sirkeci')},
+    {href:'iskele.html',img:'assets/img/tramvay.webp',title:'İskele Yarışı',tag:'Altın Toplayıcı · 2–4 kişi',full:normal('Altın Toplayıcı çok oyunculu multiplayer iskele yarışı arkadaşınla oyna çevrimiçi oda iki kişilik')});
   const counts = new Map();
   notes.forEach(([day,tag,title,body])=>{
     counts.set(day,1+(counts.get(day)||0));

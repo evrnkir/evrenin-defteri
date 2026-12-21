@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/arsiv.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/kesif.js" defer></script>
 </head>
 <body class="post">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -36,12 +37,12 @@
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="link" viewBox="0 0 24 24"><path d="M9.7 14.3a5 5 0 0 1 0-7L13 4a5 5 0 0 1 7 7l-2 2m-3.7-3.3a5 5 0 0 1 0 7L11 20a5 5 0 0 1-7-7l2-2"/></symbol>
 <symbol id="feather" viewBox="0 0 32 32"><path d="M5 28C9 20 18 14 25 7M8.6 22c-.1-6.4 3.7-14 19.8-18.8-.5 4.1-2 8-4.2 10.4l-5.4 1.9 3.1.5a19.3 19.3 0 0 1-12.8 6.2"/><path d="M11.5 17.5c1-3 4.5-7 8-8.5m-7.6 10.9 5.5-2.1" stroke-width="1"/></symbol>
-<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="gamepad" viewBox="0 0 24 24"><path d="M7 5h10c3 0 3.9 3.8 4.6 7.8.5 2.9.9 5.7-1.4 6.1-2.1.4-3.1-2.2-4.5-3.4H8.3c-1.4 1.2-2.4 3.8-4.5 3.4-2.3-.4-1.9-3.2-1.4-6.1C3.1 8.8 4 5 7 5Z"/><path d="M8 8.5v4m-2-2h4M15 11.5h.1M17.5 9h.1" stroke-width="2.1"/></symbol></svg>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="gamepad" viewBox="0 0 24 24"><path d="M7 5h10c3 0 3.9 3.8 4.6 7.8.5 2.9.9 5.7-1.4 6.1-2.1.4-3.1-2.2-4.5-3.4H8.3c-1.4 1.2-2.4 3.8-4.5 3.4-2.3-.4-1.9-3.2-1.4-6.1C3.1 8.8 4 5 7 5Z"/><path d="M8 8.5v4m-2-2h4M15 11.5h.1M17.5 9h.1" stroke-width="2.1"/></symbol><symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-2.9 6.1-6.1 2.9 2.9-6.1z"/></symbol></svg>
 
 <header class="header">
  <div class="wrap header-inner">
   <a href="index.html" class="brand" aria-label="Evren’in Defteri, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">Evren’in Defteri</a>
-  <nav id="navigation" aria-label="Ana menü"><a href="index.html">Ana sayfa</a><a href="yazilar.html" aria-current="page">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="altin-toplayici.html"><svg class="icon i-gamepad" viewBox="0 0 24 24" aria-hidden="true"><use href="#gamepad"/></svg>Oyun</a><a href="hakkimda.html">Hakkımda</a></nav>
+  <nav id="navigation" aria-label="Ana menü"><a href="index.html">Ana sayfa</a><a href="kesfet.html">Keşfet</a><a href="yazilar.html" aria-current="page">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="altin-toplayici.html"><svg class="icon i-gamepad" viewBox="0 0 24 24" aria-hidden="true"><use href="#gamepad"/></svg>Oyun</a><a href="hakkimda.html">Hakkımda</a></nav>
   <div class="functions">
    <button class="round" id="open-search" aria-label="Sitede ara" title="Sitede ara (Ctrl K)"><svg class="icon i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg></button>
    <a class="round saved-link"  href="kaydedilenler.html" aria-label="Kaydedilenler" title="Kaydedilenler"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></a>
@@ -73,6 +74,7 @@
 <blockquote>Bir ürünün yolculuğunda en çok merak ettiğim an, kimsenin onu hareket ettirmediği an.</blockquote>
 <p>Bu yüzden denizde yan yana dizilmiş rengârenk kutular görünce içlerinde ne olduğunu düşündüğüm kadar, kıyıda onları kimin beklediğini de düşünüyorum. Belki biri cumartesi akşamı ilk kez sahneye çıkacak. Gitarı cuma günü eline geçsin istiyor.</p><div class="signature">Evren</div></div>
    </article>
+   <section class="page-trail wrap" data-reading="bir-konteynerin-yolculugu" hidden></section>
    <section class="wrap recent"><div class="section-head"><h2>Okumaya devam et</h2><a class="all-link" href="yazilar.html"><svg class="icon i-grid" viewBox="0 0 24 24" aria-hidden="true"><use href="#grid"/></svg>Tüm yazılar</a></div><div class="grid"><article class="card" data-post="yedi-defter" data-topic="Yaşam" data-time="285" data-day="2026-12-20">
    <div class="cover"><img src="assets/img/defter.webp" loading="lazy" alt="" width="506" height="332"><button type="button" class="bookmark round" data-id="yedi-defter" aria-label="Kaydet, Bir insan neden yedi defter tutar?" aria-pressed="false" title="Kaydet"><svg class="icon i-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg></button></div>
    <div class="meta"><a class="category" href="yazilar.html?konu=Ya%C5%9Fam">Yaşam</a>
@@ -95,7 +97,7 @@
 <footer class="footer">
  <div class="wrap footer-inner">
   <div><a href="index.html" class="brand" aria-label="Evren’in Defteri, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">Evren’in Defteri</a><p>© 2026 Evren</p></div>
-  <nav aria-label="Alt menü"><a href="index.html">Ana sayfa</a><a href="yazilar.html" aria-current="page">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="altin-toplayici.html"><svg class="icon i-gamepad" viewBox="0 0 24 24" aria-hidden="true"><use href="#gamepad"/></svg>Oyun</a><a href="hakkimda.html">Hakkımda</a><a href="kaydedilenler.html">Kaydedilenler</a></nav>
+  <nav aria-label="Alt menü"><a href="index.html">Ana sayfa</a><a href="kesfet.html">Keşfet</a><a href="yazilar.html" aria-current="page">Yazılar</a><a href="notlar.html">Kısa notlar</a><a href="altin-toplayici.html"><svg class="icon i-gamepad" viewBox="0 0 24 24" aria-hidden="true"><use href="#gamepad"/></svg>Oyun</a><a href="hakkimda.html">Hakkımda</a><a href="kaydedilenler.html">Kaydedilenler</a></nav>
  </div>
 </footer>
 <dialog id="finder" aria-label="Sitede ara">
