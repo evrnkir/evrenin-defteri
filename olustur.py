@@ -62,6 +62,51 @@ def prepare_assets():
     (OUT / '.nojekyll').touch()
 prepare_assets()
 
+# V5. Yalnızca doğrulanmış tarayıcı ayarları yayımlanır.
+local_preview=(BASE/'.openai/hosting.json').is_file() and OUT.name=='public'
+cfg = {'mode':'site'} if local_preview else {'mode':'guest'}
+if not local_preview and (BASE/'hesap.json').exists():
+    settings=json.loads((BASE/'hesap.json').read_text(encoding='utf-8-sig'))
+    url=str(settings.get('url','')).rstrip('/')
+    key=str(settings.get('publishableKey','')).strip()
+    if url or key:
+        if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co',url) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]{12,}',key):
+            raise ValueError('hesap.json için Supabase proje adresi ve yalnızca sb_publishable_ ile başlayan anahtar kullanın.')
+        cfg=dict(mode='cloud',url=url,key=key,github=settings.get('github') is True,eposta=settings.get('eposta') is True)
+        if not (cfg['github'] or cfg['eposta']):
+            raise ValueError('Bir giriş yöntemi seçin.')
+        shutil.copyfile(BASE/'supabase.js',OUT/'assets/supabase.js')
+for src in ('uyelik.css','uyelik.js'):
+    shutil.copyfile(BASE/src, OUT/'assets'/src)
+setup='<script defer src="assets/hesap.js"></script>'
+if cfg['mode']=='cloud':
+    setup+='<script defer src="assets/supabase.js"></script>'
+setup+='<script defer src="assets/uyelik.js"></script>'
+styles='<link rel="stylesheet" href="assets/uyelik.css">'
+usericon='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>'
+def patch(name,old,new):
+    path=OUT/name
+    page=path.read_text(encoding='utf-8')
+    if new in page:return
+    if page.count(old)!=1:raise ValueError(f'{name} V5 ile eşleşmiyor. Bu dosyayı kontrol edin.')
+    path.write_text(page.replace(old,new),encoding='utf-8')
+for game in ('iskele.html','altin-toplayici.html'):
+    page=(OUT/game).read_text(encoding='utf-8')
+    if '<!-- V5-start -->' in page:
+        page=re.sub('<!-- V5-start -->.*?<!-- V5-end -->','',page,flags=re.S)
+    marker='<!-- V5-start -->'+setup+'<!-- V5-end -->'
+    (OUT/game).write_text(page.replace('</head>',marker+'</head>',1),encoding='utf-8')
+patch('assets/kesif.js','function win(i){',"""function win(i,solved=true){
+  if(solved)window.dispatchEvent(new CustomEvent('defter-xp',{detail:'damga/'+stops[i].id}));""")
+patch('assets/kesif.js','if(bag.has(s.id)&&!replay)return win(i);','if(bag.has(s.id)&&!replay)return win(i,false);')
+patch('assets/kesif.js','if(direct>=0)pins[direct].click();',"if(direct>=0){source=pins[direct];visit(direct,new URLSearchParams(location.search).has('gorev'))}")
+patch('assets/iskele.js','function lobby(result){',"""function lobby(result){
+  if(Array.isArray(result)&&result.length>=2)window.dispatchEvent(new CustomEvent('defter-xp',{detail:'oyun/iskele'}));""")
+patch('altin-toplayici.html',"function finish(title,quit=false){", """function finish(title,quit=false){
+ if(!quit&&state!=='result'&&game)window.dispatchEvent(new CustomEvent('defter-xp',{detail:'oyun/altin'}));""")
+patch('assets/site.js',"document.addEventListener('keydown',e=>{","""document.addEventListener('keydown',e=>{
+    if(e.target.closest?.('#ed-form,#ed-login'))return;""")
+
 SRC = BASE / "icerik"
 NAME = "Evren’in Defteri"
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
@@ -106,6 +151,13 @@ def read_post(path):
 posts = sorted([read_post(p) for p in (SRC / 'yazilar').glob('*.md')],key=lambda a:a['day'],reverse=True)
 if not posts:
     raise ValueError('En az bir yazı gerekli.')
+tasks={'oku/'+p['id']:15 for p in posts}
+tasks.update({'damga/'+k:20 for k in ['galata','karakoy','sirkeci','uskudar','kadikoy']})
+tasks.update({'oyun/altin':20,'oyun/iskele':30})
+cfg['tasks']=tasks
+(OUT/'assets/hesap.js').write_text('window.EVREN_V5='+json.dumps(cfg,separators=(',',':'))+';',encoding='utf-8')
+if local_preview:
+    (BASE/'db/gorevler.ts').write_text('export const tasks: Record<string,number>='+json.dumps(tasks)+';')
 notes = [s.split(' | ',3) for s in (SRC/'notlar.txt').read_text(encoding='utf-8-sig').splitlines() if s.strip()]
 notes.sort(reverse=True)
 data = json.dumps({'posts':posts,'notes':notes},ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
@@ -118,7 +170,7 @@ def layout(file,title,desc,body,active='',img='assets/img/manzara.webp',post=Non
     current = active or file
     links = ''.join('<a href="'+path+'.html"'+(' aria-current="page"' if current==path else '')+'>'+label+'</a>' for path,label in nav)
     title = esc(title+' · '+NAME if title else NAME)
-    meta = '<meta name="robots" content="noindex">' if file in ('kaydedilenler','404') else ''
+    meta = '<meta name="robots" content="noindex">' if file in ('kaydedilenler','404','profil') else ''
     base = f'<base href="{esc(SITE)}">' if file == '404' else ''
     if post:
         meta += f'<meta property="article:published_time" content="{post["day"]}"><meta name="author" content="Evren">'
@@ -161,8 +213,10 @@ nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
 @media(max-width:860px){{.oyun .game-feature>div{{width:73%}}}}
 @media(max-width:690px){{.oyun .game-feature>div{{width:100%}}.oyun .game-feature img{{height:51%}}.oyun .game-feature:before{{background:linear-gradient(0deg,#102c2e 49%,#102c2ed9 58%,transparent 85%)}}}}
 </style>
+{styles}
 <script src="assets/arsiv.js" defer></script>
 <script src="assets/site.js" defer></script>
+{setup}
 <script src="assets/kesif.js" defer></script>
 </head>
 <body class="{'post' if post else file}">
@@ -171,11 +225,12 @@ nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
 <header class="header">
  <div class="wrap header-inner">
   {brand}
-  <nav id="navigation" aria-label="Ana menü">{links}</nav>
+  <nav id="navigation" aria-label="Ana menü">{links}<a class="ed-mobile" href="profil.html">Profilim ve görevlerim</a><a class="ed-mobile" href="kaydedilenler.html">Kaydedilenler</a></nav>
   <div class="functions">
    <button class="round" id="open-search" aria-label="Sitede ara" title="Sitede ara (Ctrl K)">{icon('search')}</button>
    <a class="round saved-link" {'aria-current="page"' if file=='kaydedilenler' else ''} href="kaydedilenler.html" aria-label="Kaydedilenler" title="Kaydedilenler">{icon('mark')}</a>
    <span class="separator"></span>
+   <a href="profil.html" class="round ed-header" aria-label="Profilim" title="Profilim ve görevlerim" {'aria-current="page"' if file=='profil' else ''}>{usericon}</a>
    <button class="round" id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç">{icon('moon')}{icon('sun')}</button>
    <button class="round" id="mobile" aria-expanded="false" aria-controls="navigation" aria-label="Menü">{icon('menu')}{icon('close')}</button>
   </div>
@@ -186,7 +241,7 @@ nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
 <footer class="footer">
  <div class="wrap footer-inner">
   <div>{brand}<p>© {max(p['day'] for p in posts)[:4]} Evren</p></div>
-  <nav aria-label="Alt menü">{links}<a href="kaydedilenler.html">Kaydedilenler</a><a href="feed.xml">RSS</a></nav>
+  <nav aria-label="Alt menü">{links}<a href="profil.html">Profilim</a><a href="kaydedilenler.html">Kaydedilenler</a><a href="feed.xml">RSS</a></nav>
  </div>
 </footer>
 <dialog id="finder" aria-label="Sitede ara">
@@ -246,6 +301,7 @@ home=f"""
  </div>
  <svg class="edge" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 35"><path d="M0 10L25 12 55 10 79 15 128 19 168 15 182 17 239 12 261 15 291 14 320 17 334 16 362 19 403 15 435 16 470 12 497 14 508 12 565 16 578 14 600 16 649 12 676 14 701 10 755 10 807 15 824 13 850 16 872 15 909 18 935 16 957 20 990 18 1010 20 1077 13 1093 16 1120 12 1175 14 1206 10 1214 12 1266 7 1310 11 1352 5 1394 9 1440 1V35H0Z"/></svg>
 </section>
+<a class="wrap ed-entry" href="profil.html">{usericon}<b>Defterim</b><span id="ed-tease">Bugünün görevlerini gör, ilk rozetini kazan.</span><strong>Profilim →</strong></a>
 <section class="wrap latest">{head('Son yazılar','Tüm yazılar','yazilar')}{grid(posts[:3])}</section>
 <section class="wrap game-feature" aria-labelledby="game-title">
  <img src="assets/img/tramvay.webp" width="1672" height="941" loading="lazy" alt="">
@@ -350,6 +406,11 @@ for order,p in enumerate(posts):
    <section class="page-trail wrap" data-reading="{p['id']}" hidden></section>
    <section class="wrap recent">{head('Okumaya devam et','Tüm yazılar','yazilar')}{grid(related)}</section>"""
     layout(p['href'][:-5], p['title'], p['desc'], body, 'yazilar', p['img'], p)
+layout('profil','Profilim','Günlük görevlerini, rozetlerini ve seviyeni takip et.', """
+<div class="wrap ed-shell">
+ <div id="ed-root" aria-busy="true"><p role="status">Defterin açılıyor…</p><noscript>Profil için JavaScript’i etkinleştir.</noscript></div>
+ <dialog id="ed-dlg" aria-labelledby="ed-title"></dialog>
+</div>""")
 # RSS ve arama motorları için bağlantılar.
 def write_xml(name, document):
     tree = ET.ElementTree(document)
@@ -371,7 +432,7 @@ write_xml('feed.xml',feed)
 sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
 dates={q['href']:q['day'] for q in posts}
 for name in [*pages,'iskele.html','altin-toplayici.html']:
-    if name in ('404.html','kaydedilenler.html'):
+    if name in ('404.html','kaydedilenler.html','profil.html'):
         continue
     entry=ET.SubElement(sitemap,'url')
     ET.SubElement(entry,'loc').text=SITE+('' if name=='index.html' else name)
