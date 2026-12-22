@@ -76,7 +76,7 @@ if not local_preview and (BASE/'hesap.json').exists():
         if not (cfg['github'] or cfg['eposta']):
             raise ValueError('Bir giriş yöntemi seçin.')
         shutil.copyfile(BASE/'supabase.js',OUT/'assets/supabase.js')
-for src in ('uyelik.css','uyelik.js'):
+for src in ('uyelik.css','uyelik.js','dunya.js','dunya.css','oda3d.js','atolye.js'):
     shutil.copyfile(BASE/src, OUT/'assets'/src)
 setup='<script defer src="assets/hesap.js"></script>'
 if cfg['mode']=='cloud':
@@ -88,7 +88,7 @@ def patch(name,old,new):
     path=OUT/name
     page=path.read_text(encoding='utf-8')
     if new in page:return
-    if page.count(old)!=1:raise ValueError(f'{name} V5 ile eşleşmiyor. Bu dosyayı kontrol edin.')
+    if page.count(old)!=1:raise ValueError(f'{name} V10 ile eşleşmiyor. Bu dosyayı kontrol edin.')
     path.write_text(page.replace(old,new),encoding='utf-8')
 for game in ('iskele.html','altin-toplayici.html'):
     page=(OUT/game).read_text(encoding='utf-8')
@@ -104,9 +104,10 @@ patch('assets/iskele.js','function lobby(result){',"""function lobby(result){
   if(Array.isArray(result)&&result.length>=2)window.dispatchEvent(new CustomEvent('defter-xp',{detail:'oyun/iskele'}));""")
 patch('altin-toplayici.html',"function finish(title,quit=false){", """function finish(title,quit=false){
  if(!quit&&state!=='result'&&game)window.dispatchEvent(new CustomEvent('defter-xp',{detail:'oyun/altin'}));""")
-patch('assets/site.js',"document.addEventListener('keydown',e=>{","""document.addEventListener('keydown',e=>{
+if "input,textarea,select,[contenteditable]" not in (OUT/"assets/site.js").read_text():patch('assets/site.js',"document.addEventListener('keydown',e=>{","""document.addEventListener('keydown',e=>{
     if(e.target.closest?.('#ed-form,#ed-login'))return;""")
 
+patch('assets/site.js', "if(e.target.closest?.('#ed-form,#ed-login'))return;", "if(e.target.closest?.('input,textarea,select,[contenteditable]'))return; if(e.target.closest?.('#ed-form,#ed-login'))return;")
 SRC = BASE / "icerik"
 NAME = "Evren’in Defteri"
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
@@ -154,19 +155,33 @@ if not posts:
 tasks={'oku/'+p['id']:15 for p in posts}
 tasks.update({'damga/'+k:20 for k in ['galata','karakoy','sirkeci','uskudar','kadikoy']})
 tasks.update({'oyun/altin':20,'oyun/iskele':30})
+tasks.update({'zihin/'+t:25 for t in ['sudoku','satranc','hafiza','refleks','mantik','kultur','kelime']})
+tasks.update({'defter/'+str(i):10 for i in range(7)})
+tasks.update({'hatira/'+str(i):5 for i in range(7)})
+tasks.update({'rota/hafta':25,'rota/ikili':30,'rota/hikaye':20,'rota/gece':15,'rota/oda':10})
 cfg['tasks']=tasks
+# Galeriye yalnızca yayın için seçilmiş dosyaları ekle.
+cfg['gallery']=[]
+for photo in sorted(BASE.glob('galeri-*.webp'))[:24]:
+    if re.fullmatch('galeri-[a-z0-9-]+[.]webp',photo.name) and not photo.is_symlink() and photo.stat().st_size<=4000000:
+        raw=photo.read_bytes()
+        if raw[:4]==b'RIFF' and raw[8:12]==b'WEBP' and b'EXIF' not in raw and b'XMP ' not in raw:
+            (OUT/'assets/img'/photo.name).write_bytes(raw)
+            cfg['gallery'].append(photo.name)
+
 (OUT/'assets/hesap.js').write_text('window.EVREN_V5='+json.dumps(cfg,separators=(',',':'))+';',encoding='utf-8')
 if local_preview:
     (BASE/'db/gorevler.ts').write_text('export const tasks: Record<string,number>='+json.dumps(tasks)+';')
 notes = [s.split(' | ',3) for s in (SRC/'notlar.txt').read_text(encoding='utf-8-sig').splitlines() if s.strip()]
 notes.sort(reverse=True)
 data = json.dumps({'posts':posts,'notes':notes},ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-nav = [('index','Ana sayfa'), ('kesfet','Keşfet'), ('yazilar','Yazılar'), ('notlar','Kısa notlar'), ('oyun',icon('gamepad')+'Oyun'), ('hakkimda','Hakkımda')]
+nav = [('index','Ana sayfa'), ('oda','Odam'), ('kesfet','Keşfet'), ('yazilar','Yazılar'), ('notlar','Kısa notlar'), ('oyun',icon('gamepad')+'Oyun'), ('hakkimda','Hakkımda')]
 brand = f'<a href="index.html" class="brand" aria-label="{NAME}, ana sayfa"><img src="assets/arma.svg" width="57" height="54" alt="">{NAME}</a>'
 sprite = (OUT/'assets/icons.svg').read_text(encoding='utf8').replace('<svg ', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" ')
 pages = {}
 
 def layout(file,title,desc,body,active='',img='assets/img/manzara.webp',post=None):
+    extra={'oda':'<script defer src="assets/oda3d.js"></script>', 'zihin':'<script defer src="assets/atolye.js"></script>','kesfet':'<script defer src="assets/sekme.js"></script>'}.get(file,'')
     current = active or file
     links = ''.join('<a href="'+path+'.html"'+(' aria-current="page"' if current==path else '')+'>'+label+'</a>' for path,label in nav)
     title = esc(title+' · '+NAME if title else NAME)
@@ -214,10 +229,13 @@ nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
 @media(max-width:690px){{.oyun .game-feature>div{{width:100%}}.oyun .game-feature img{{height:51%}}.oyun .game-feature:before{{background:linear-gradient(0deg,#102c2e 49%,#102c2ed9 58%,transparent 85%)}}}}
 </style>
 {styles}
+<link rel="stylesheet" href="assets/dunya.css">
 <script src="assets/arsiv.js" defer></script>
 <script src="assets/site.js" defer></script>
 {setup}
 <script src="assets/kesif.js" defer></script>
+<script src="assets/dunya.js" defer></script>
+{extra}
 </head>
 <body class="{'post' if post else file}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -238,10 +256,11 @@ nav a[href="oyun.html"]{{display:inline-flex;gap:6px;align-items:center}}
  {'<div class="progress" aria-hidden="true"></div>' if post else ''}
 </header>
 <main id="icerik" tabindex="-1">{body}</main>
+<dialog id="pencere" aria-labelledby="p-baslik"></dialog>
 <footer class="footer">
  <div class="wrap footer-inner">
   <div>{brand}<p>© {max(p['day'] for p in posts)[:4]} Evren</p></div>
-  <nav aria-label="Alt menü">{links}<a href="profil.html">Profilim</a><a href="kaydedilenler.html">Kaydedilenler</a><a href="feed.xml">RSS</a></nav>
+  <nav aria-label="Alt menü">{links}<a href="zihin.html">Zihin Atölyesi</a><a href="defterler.html">Yedi Defter</a><a href="meydan.html">Meydan</a><a href="sandik.html">Sandık</a><a href="profil.html">Profilim</a><a href="kaydedilenler.html">Kaydedilenler</a><a href="feed.xml">RSS</a></nav>
  </div>
 </footer>
 <dialog id="finder" aria-label="Sitede ara">
@@ -295,14 +314,15 @@ home=f"""
      <path d="M1 15Q64 -4 158 3Q191 5 209 12L207 13Q102 -1 7 17L0 17Z" fill="currentColor"/>
      <path d="M19 18Q121 0 199 13Q117 3 19 18Z" fill="currentColor"/></svg></em></h1>
    <p>{intro}</p>
-   <div class="hero-actions"><a class="button" href="kesfet.html">{icon('compass')}Şehri keşfet</a>
-    <a class="button alt" href="yazilar.html">{icon('book')}Yazılar</a></div>
+   <div class="hero-actions"><a class="button" href="oda.html">{icon('book')}Odama gir</a>
+    <a class="button alt" href="kesfet.html">{icon('compass')}Şehri keşfet</a></div>
+    <div class="d-kisa"><a href="zihin.html">Zihin Atölyesi</a><a href="meydan.html">Meydan</a><a href="defterler.html">Yedi Defter</a></div>
   </div>
  </div>
  <svg class="edge" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 35"><path d="M0 10L25 12 55 10 79 15 128 19 168 15 182 17 239 12 261 15 291 14 320 17 334 16 362 19 403 15 435 16 470 12 497 14 508 12 565 16 578 14 600 16 649 12 676 14 701 10 755 10 807 15 824 13 850 16 872 15 909 18 935 16 957 20 990 18 1010 20 1077 13 1093 16 1120 12 1175 14 1206 10 1214 12 1266 7 1310 11 1352 5 1394 9 1440 1V35H0Z"/></svg>
 </section>
 <a class="wrap ed-entry" href="profil.html">{usericon}<b>Defterim</b><span id="ed-tease">Bugünün görevlerini gör, ilk rozetini kazan.</span><strong>Profilim →</strong></a>
-<section class="wrap latest">{head('Son yazılar','Tüm yazılar','yazilar')}{grid(posts[:3])}</section>
+<div class="wrap" id="d-home"></div><section class="wrap latest">{head('Son yazılar','Tüm yazılar','yazilar')}{grid(posts[:3])}</section>
 <section class="wrap game-feature" aria-labelledby="game-title">
  <img src="assets/img/tramvay.webp" width="1672" height="941" loading="lazy" alt="">
  <div>
@@ -403,7 +423,7 @@ for order,p in enumerate(posts):
    <div class="prose">{md_blocks(p['body'])}<div class="signature">Evren</div></div>
    {postnav}
    </article>
-   <section class="page-trail wrap" data-reading="{p['id']}" hidden></section>
+   <section class="d-comments wrap"></section><section class="page-trail wrap" data-reading="{p['id']}" hidden></section>
    <section class="wrap recent">{head('Okumaya devam et','Tüm yazılar','yazilar')}{grid(related)}</section>"""
     layout(p['href'][:-5], p['title'], p['desc'], body, 'yazilar', p['img'], p)
 layout('profil','Profilim','Günlük görevlerini, rozetlerini ve seviyeni takip et.', """
@@ -411,6 +431,14 @@ layout('profil','Profilim','Günlük görevlerini, rozetlerini ve seviyeni takip
  <div id="ed-root" aria-busy="true"><p role="status">Defterin açılıyor…</p><noscript>Profil için JavaScript’i etkinleştir.</noscript></div>
  <dialog id="ed-dlg" aria-labelledby="ed-title"></dialog>
 </div>""")
+for slug,title,sub in [
+ ('oda','Evren’in Odası','Bir eşya seç. Pencereden İstanbul’a bak, gitarda birkaç akor çal ya da masadaki defteri aç.'),
+ ('zihin','Zihin Atölyesi','Bir oyun seç. Her oyunun ilk başarılı turu sana günde 25 XP kazandırır.'),
+ ('defterler','Yedi Defter','Yedi ayrı merak, yedi ayrı defter. Bir kapak seç ve sayfaları çevir.'),
+ ('meydan','Meydan','Günün sorusuna katıl, oyunu ver ve ziyaretçi defterine bir iz bırak.'),
+ ('sandik','Hatıra sandığı','Koleksiyonuna bak, geçmiş yılı hatırla ya da gelecekteki kendine yaz.'),
+ ('hikaye','Kayıp Bilet','Bir vapur, iki kıyı ve her seçimde değişen bir hikâye.')]:
+    layout(slug,title,sub,f'<section class="wrap d-main"><div id="d-stage" data-page="{slug}"><h1>{title}</h1><p>{sub}</p><noscript>Bu bölüm için JavaScript’i aç.</noscript></div></section>')
 # RSS ve arama motorları için bağlantılar.
 def write_xml(name, document):
     tree = ET.ElementTree(document)
@@ -444,4 +472,4 @@ write_xml('sitemap.xml',sitemap)
 (OUT / 'assets/arsiv.js').write_text('const DEFTER = '+data+';\n',encoding='utf-8')
 for filename, source in pages.items():
     (OUT / filename).write_text(source,encoding='utf-8')
-print(f"{len(posts)} yazı, {len(notes)} not ve iki oyun sayfası hazır. Çıktı {OUT.name}/")
+print(f"{len(posts)} yazı, {len(notes)} not ve V10 bölümleri hazır. Çıktı {OUT.name}/")

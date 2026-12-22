@@ -1,4 +1,4 @@
-/* Evren’in Defteri · V5 */
+/* Evren’in Defteri · V10 */
 'use strict';
 (()=>{
 const C=window.EVREN_V5, $=s=>document.querySelector(s), root=$('#ed-root'), dialog=$('#ed-dlg');
@@ -16,6 +16,10 @@ function fromDisk(){
 }
 function local(op,payload){
  const history=fromDisk(),d=day(),rows=new Set(history.log);
+ if(op==='year'){
+   const year=String(payload);
+   return Array.from(rows).filter(t=>t.startsWith(year+'-')).map(t=>({day:t.slice(0,10),task:t.slice(11),points:C.tasks[t.slice(11)]}));
+ }
  let added=0;
  if(op==='save')history.profile={...payload,listed:false};
  if(op==='earn'&&Object.hasOwn(C.tasks,payload)&&!rows.has(d+'|'+payload)){
@@ -112,7 +116,7 @@ if(article){
  },500);
 }
 const tease=$('#ed-tease');
-if(!root&&!tease)return;
+
 const places=[['galata','Galata'],['karakoy','Karaköy'],['sirkeci','Sirkeci'],['uskudar','Üsküdar'],['kadikoy','Kadıköy']];
 function tasks(s){
  const d=Math.floor(Date.parse(s.day+'T00:00Z')/86400000), posts=DEFTER.posts;
@@ -136,6 +140,8 @@ function avatar(i){
  return '<svg class="ed-avatar" viewBox="0 0 100 100" role="img" aria-label="'+title+'"><path d="M0 0H100V100H0Z" fill="'+sky+'"/><circle cx="28" cy="24" r="10" fill="#fff3c2"/>'+drawing+'</svg>'
 }
 const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#'+name+'"/></svg>';
+window.DunyaAPI={ready,ask,earn,level,avatar,day,esc,signed:()=>account,notice,mode:C.mode};
+if(!root&&!tease)return;
 function profile(){return data.profile||guest}
 function streak(){
  let d=Date.parse(data.day+'T00:00Z'),n=0;
@@ -152,6 +158,12 @@ function badges(){
  ['Altın peşinde','Tek kişilik bir turu bitir',+data.done.includes('oyun/altin'),1,'gamepad','#946209'],
  ['İskele ekibi','İki veya daha çok kişiyle yarış',+data.done.includes('oyun/iskele'),1,'dice','#416c9c'],
  ['Kitap kurdu','Beş farklı yazı oku',reads,5,'mark','#955877'],
+ ['Bulmaca ustası','Yedi zihin oyununu bitir',data.done.filter(t=>t.startsWith('zihin/')).length,7,'dice','#884758'],
+ ['Ciltçi','Yedi defteri oku',data.done.filter(t=>t.startsWith('defter/')).length,7,'book','#225e8b'],
+ ['Gece kuşu','Gece sayfasını keşfet',+data.done.includes('rota/gece'),1,'moon','#564aa2'],
+ ['İki kıyı','Ortak gizemi çöz',+data.done.includes('rota/ikili'),1,'compass','#277165'],
+ ['Koleksiyoncu','Yedi hatırayı bul',data.done.filter(t=>t.startsWith('hatira/')).length,7,'mark','#ac5e12'],
+ ['Anlatıcı','Hikâyenin sonunu bul',+data.done.includes('rota/hikaye'),1,'feather','#934535'],
  ['Boğaz turu','Beş durağın hepsini çöz',stops,5,'compass','#1a706e']
  ];
 }
@@ -179,12 +191,12 @@ function render(){
  <div class="ed-columns">
  <section class="ed-block"><div class="ed-title"><h2>Günün görevleri</h2><span>${count}/3</span></div>
  ${q.map(quest).join('')}
- <details class="ed-rules"><summary>${count===3?'Hepsi tamam! ':''}XP nasıl kazanılır?</summary><p>Bir yazıda en az 15 saniye kalıp sonuna ulaşınca 15 XP, doğru çözdüğün her bilmeceyle 20 XP alırsın. Tek kişilik oyunu bitirmek 20 XP, İskele Yarışı’nı bitirmek 30 XP kazandırır. Menüye dönerek çıktığın tur sayılmaz.</p><p>Her yazı, durak ve oyun türü günde bir kez puan verir. Buradaki üç öneriyle sınırlı değilsin. Görevler İstanbul saatine göre gece yarısında yenilenir. Her gün en az bir kez XP alarak serini koru.</p></details>
+ <details class="ed-rules"><summary>${count===3?'Hepsi tamam! ':''}XP nasıl kazanılır?</summary><p>Bir yazıda en az 15 saniye kalıp sonuna ulaşınca 15 XP, doğru çözdüğün her bilmeceyle 20 XP alırsın. Tek kişilik oyunu bitirmek 20 XP, İskele Yarışı’nı bitirmek 30 XP kazandırır. Menüye dönerek çıktığın tur sayılmaz.</p><p>Zihin oyunları 25 XP, defterler 10 XP, hatıralar 5 XP verir. Her yazı, durak ve oyun türü günde bir kez puan verir. Buradaki üç öneriyle sınırlı değilsin. Görevler İstanbul saatine göre gece yarısında yenilenir. Her gün en az bir kez XP alarak serini koru.</p></details>
  </section>
- <section class="ed-block"><div class="ed-title"><h2>Rozetlerim</h2><span>${b.filter(x=>x[2]>=x[3]).length}/6</span></div>
+ <section class="ed-block"><div class="ed-title"><h2>Rozetlerim</h2><span>${b.filter(x=>x[2]>=x[3]).length}/${b.length}</span></div>
  <ul class="ed-badges">${b.map(stamp).join('')}</ul></section>
  </div>
- <section class="ed-rank"><div class="ed-title"><h2>Liderlik tablosu</h2>
+ <a class="ed-entry" href="sandik.html">Hatıra sandığım · Yıllık özetim ve zaman kapsülüm</a><section class="ed-rank"><div class="ed-title"><h2>Liderlik tablosu</h2>
  ${account?'<div class="ed-tabs"><button data-period="week">Bu hafta</button><button data-period="month">Bu ay</button></div>':''}</div>
  <div id="ed-scores" aria-live="polite"></div></section>
  <p class="ed-foot">${account?'Takma adın, avatarın ve dönem puanın yalnızca izin verirsen sıralamada görünür. Kayıtlı yazılar, harita damgaları ve oyun envanteri bu tarayıcıda kalır.':'Misafir ilerlemen yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen puanların da silinir. Üye ve misafir puanları ayrı tutulur.'}</p>`;
@@ -214,7 +226,7 @@ function edit(){
  <input id="ed-name" name="nickname" type="text" minlength="2" maxlength="20" required autocomplete="off" value="${esc(p.name)}">
  <small>2–20 karakter. Herkesin görebileceği bir takma ad seç.</small>
  <fieldset><legend>Avatar</legend><div>${art.map(([title],i)=>'<label title="'+title+'"><input type="radio" name="avatar" value="'+i+'" '+(i===p.avatar?'checked':'')+'>'+avatar(i)+'</label>').join('')}</div></fieldset>
- ${account?'<label class="ed-check"><input type="checkbox" name="listed" '+(p.listed?'checked':'')+'><span>Takma adım, avatarım ve dönem puanım sıralamada görünsün.</span></label>':'<p>Misafir profilin bu cihazda kalır.</p>'}
+ ${account?'<label class="ed-check"><input type="checkbox" name="listed" '+(p.listed?'checked':'')+'><span>Sıralamaya katılıyorum. Üyeler takma adımı, avatarımı ve puanlarımı görebilir.</span></label>':'<p>Misafir profilin bu cihazda kalır.</p>'}
  <p role="alert"></p><button class="button" type="submit">Değişiklikleri kaydet</button></form>`);
  const form=$('#ed-form');$('#ed-name').focus();
  form.onsubmit=async e=>{
@@ -230,7 +242,7 @@ function edit(){
 }
 function login(){
  if(!db||account)return;
- openDialog('Defterine giriş yap',`<div id="ed-login"><p>İlk girişinde hesabın açılır. Misafir puanların bu tarayıcıda kalır.</p>
+ openDialog('Defterine giriş yap',`<div id="ed-login"><p>İlk girişinde hesabın açılır. Misafir puanların bu tarayıcıda kalır.</p><details><summary>Hesabımda neler saklanır?</summary><p>Giriş yaptığında hesap kimliğin, profil seçimlerin, tarihli görevlerin, oyların, son etkinlik zamanın, mesajların ve bildirimlerin sitedeki üyelik hizmetinde saklanır. Son 90 saniyede etkin üyelerin toplamı Meydan’da görünür. Profilini gizli tutarsan mesajların diğer üyelere Okur adıyla görünür. Paylaştığın mesajları silebilir ve oylarını geri çekebilirsin. Zaman kapsülün ve gitar kaydın yalnızca bu tarayıcıda kalır.</p></details>
  ${C.github?'<button class="button" id="ed-gh">GitHub ile devam et</button>':''}
  ${C.eposta?'<form><label for="ed-mail">E-posta adresin</label><input type="email" required autocomplete="email" id="ed-mail" placeholder="ornek@adres.com"><button class="button" type="submit">Giriş bağlantısı gönder</button></form>':''}
  <p role="status"></p></div>`);
@@ -285,5 +297,6 @@ refresh();
 addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 addEventListener('storage',e=>{if(e.key===key&&!account)refresh()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&account&&!dialog?.open)refresh()});
+if(root&&location.hash==='#giris')ready.then(()=>{if(db&&!account)login()});
 if(root)setInterval(()=>{if(!document.hidden&&data&&data.day!==day()&&!dialog.open)refresh()},60000);
 })();
